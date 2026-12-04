@@ -33,7 +33,16 @@
 }
 
 *{ box-sizing: border-box; margin:0; padding:0; }
-html{ scroll-behavior: smooth; }
+html{ scroll-behavior: smooth; background: var(--paper); }
+
+/* En celular, el rebote elastico al pasarse del limite superior/inferior
+   de la pagina (iOS Safari / Android Chrome) hace que el header
+   "sticky" se desacople un frame de su posicion y deje ver un trozo del
+   contenido que en teoria deberia quedar tapado por la barra — un gap
+   que aparece solo durante ese rebote, no un error del CSS del header en
+   si. Como el rebote es el que dispara el glitch, se desactiva el
+   rebote vertical en vez de perseguir el sintoma. */
+html{ overscroll-behavior-y: none; }
 
 /* Grano sutil de papel sobre todo el sitio — refuerza el concepto de
    marca "--paper" en vez de dejar el fondo completamente plano. */
@@ -2095,4 +2104,26 @@ body.cms-editing .cms-editable:focus{ outline: 1.5px solid var(--stake); backgro
   header.menu-open .nav-right > *{
     transition-delay: 0s;
   }
+}
+
+/* =====================================================================
+   SEPTIMA RONDA — barra superior mas delgada en celular (2026-12-04).
+   Pedido explicito: la barra se ve "muy gruesa" en celular. Los botones
+   circulares (hamburguesa, WhatsApp, telefono) deben seguir midiendo
+   44px — es el minimo de objetivo tactil recomendado, ya fijado a
+   proposito en una ronda anterior — asi que lo que se recorta es el
+   aire alrededor, no los propios targets: con 8px de padding arriba/
+   abajo el boton de 44px queda al ras (60px de barra en vez de 76px),
+   el maximo delgado posible sin encoger los targets. El logo tambien
+   baja de tamaño porque a ese alto ya no hace falta que sea tan grande
+   para verse proporcionado. ===================================================== */
+@media (max-width: 860px){
+  nav.wrap{
+    min-height: 60px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .logo .mark{ height: 26px; }
+  .logo{ font-size: 1rem; }
+  .logo .sub{ display:none; }
 }
