@@ -2127,3 +2127,69 @@ body.cms-editing .cms-editable:focus{ outline: 1.5px solid var(--stake); backgro
   .logo{ font-size: 1rem; }
   .logo .sub{ display:none; }
 }
+
+/* =====================================================================
+   OCTAVA RONDA — remodelacion de celular, primera pasada (2026-12-04).
+   Pedido explicito: menos "gigante"/espaciado para que abarque mas
+   pantalla, y mas presencia del vidrio/color/liquido que el sitio ya
+   tiene. Tres cambios reales, los tres acotados a celular:
+
+   1) `section{padding:96px 0}` es una sola regla global (sin excepcion
+      para movil) que se repite en cada seccion del home/paginas
+      interiores — en una pantalla de ~700px de alto, acumulado entre
+      8+ secciones, es la causa principal de que el sitio se sienta
+      "gigante"/con demasiado aire por hacer scroll. Se recorta solo en
+      movil, sin tocar el ritmo de escritorio.
+
+   2) Hallazgo real: casi todo el vidrio/color/elevacion que el sitio ya
+      tiene (el halo de color de .proy-card, la sombra marcada de
+      .stat/.cert-card/.serv-tile) vive detras de `:hover` — en celular
+      no existe hover (solo tap), asi que ese vidrio/color nunca llega a
+      verse, pese a que ya esta diseñado y es consistente con la marca.
+      En vez de inventar un lenguaje nuevo, se vuelve permanente (no
+      condicionado a `:hover`) solo en movil, reusando exactamente los
+      mismos valores ya definidos arriba para escritorio.
+
+   3) "Efecto liquido": en vez de un filtro/distorsion (caro para una
+      GPU de telefono de gama media, ver la QUINTA RONDA donde se quito
+      el blur animado por el mismo motivo), se interpreta como feedback
+      organico al tocar — las tarjetas se encogen un poco con un
+      cubic-bezier con rebote ("overshoot") al presionarlas, igual
+      criterio que `.btn:active` ya usaba desde antes para los botones.
+      ===================================================== */
+@media (max-width: 860px){
+  section{ padding: 64px 0; }
+  .section-head{ margin-bottom: 40px; }
+  .stats{ padding: 48px 0; }
+
+  .stat{
+    box-shadow: 0 20px 40px -24px rgba(0,0,0,0.2);
+    border-color: var(--line-strong);
+  }
+  .proy-card::before{ opacity: 0.55; }
+  .proy-card{
+    border-color: var(--stake);
+    box-shadow: 0 18px 38px -24px rgba(0,0,0,0.2);
+  }
+  .cert-card{ box-shadow: 0 18px 36px -24px rgba(0,0,0,0.16); }
+  .serv-tile{
+    box-shadow: 0 22px 46px -20px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(255,255,255,0.14);
+    filter: brightness(1.03);
+  }
+
+  .stat, .proy-card, .cert-card, .serv-tile, .foto-item{
+    transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .stat:active, .proy-card:active, .cert-card:active, .serv-tile:active, .foto-item:active{
+    transform: scale(0.97);
+  }
+}
+
+@media (max-width: 640px){
+  section{ padding: 52px 0; }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: reduce){
+  .stat, .proy-card, .cert-card, .serv-tile, .foto-item{ transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+  .stat:active, .proy-card:active, .cert-card:active, .serv-tile:active, .foto-item:active{ transform: none; }
+}
