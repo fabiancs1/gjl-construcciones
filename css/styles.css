@@ -2046,3 +2046,53 @@ body.cms-editing .cms-editable:focus{ outline: 1.5px solid var(--stake); backgro
   .stages-list{ scroll-snap-type: x proximity; }
   .stage-item{ scroll-snap-align: start; }
 }
+
+/* =====================================================================
+   SEXTA RONDA — menu movil: entrada escalonada + sombra de integracion
+   (2026-12-04). Pedido explicito: mejorar la organizacion/animaciones
+   de la barra y el desplegable movil. Dos cambios:
+   1) Las filas del desplegable (links, iconos, CTA) aparecian todas de
+      golpe en cuanto el contenedor terminaba su max-height — ahora cada
+      fila tiene su propio fade + leve subida, con un retraso creciente,
+      para que la apertura se lea como una secuencia intencional en vez
+      de un bloque que se despliega entero.
+   2) El panel abierto es un rectangulo blanco plano que corta en seco
+      contra la foto/video de abajo — se agrega una sombra suave debajo
+      del header mientras esta abierto (mismo recurso que la sombra de
+      "header.scrolled" ya usada para el estado oculto/visible) para que
+      el panel se sienta flotando sobre el contenido, integrado, en vez
+      de una tapa superpuesta a la fuerza. ===================================================== */
+@media (max-width: 860px){
+  .navlinks a, .nav-right > *{
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  header.menu-open .navlinks a,
+  header.menu-open .nav-right > *{
+    opacity: 1;
+    transform: translateY(0);
+  }
+  header.menu-open .navlinks a:nth-child(1){ transition-delay: 0.08s; }
+  header.menu-open .navlinks a:nth-child(2){ transition-delay: 0.14s; }
+  header.menu-open .navlinks a:nth-child(3){ transition-delay: 0.2s; }
+  header.menu-open .navlinks a:nth-child(4){ transition-delay: 0.26s; }
+  header.menu-open .nav-right > *:nth-child(1){ transition-delay: 0.3s; }
+  header.menu-open .nav-right > *:nth-child(2){ transition-delay: 0.34s; }
+
+  header.menu-open{
+    box-shadow: 0 24px 40px -28px rgba(13,17,15,0.35);
+  }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: reduce){
+  .navlinks a, .nav-right > *{
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  header.menu-open .navlinks a,
+  header.menu-open .nav-right > *{
+    transition-delay: 0s;
+  }
+}
