@@ -993,6 +993,63 @@ header.scrolled{ background: rgba(255,255,255,0.98); border-bottom-color: var(--
   header.header-hidden{ transform: translateY(-100%); opacity: 0; box-shadow: none; }
 }
 
+/* ---- Gotcha real confirmado en celular real (captura del usuario,
+   iPhone/Safari): el fix de arriba (will-change + backface-visibility)
+   reduce el glitch pero no lo elimina del todo — en Safari iOS,
+   `position:sticky` necesita recalcular en el hilo principal si esta
+   "pegado" o no en cada tick de scroll, y esa cuenta puede llegar un
+   frame tarde durante el scroll con inercia, dejando ver un recorte del
+   hero en la franja donde el header deberia estar. La causa real es
+   `sticky` en si, no el transform — la solucion de fondo es sacarlo de
+   sticky (que depende del scroll) a `fixed` (pura composicion, no
+   depende de recalcular nada), solo en movil.
+
+   `fixed` saca al header del flujo del documento, asi que ya no reserva
+   su propio espacio arriba de la pagina — `.header-spacer` (un div vacio
+   justo despues de `</header>` en el HTML) reserva esos mismos 60px, y
+   se encoge a 0 en sincronia con `header.header-hidden` (selector de
+   hermano adyacente, sin JS) para seguir liberando pantalla al ocultarse.
+
+   Efecto secundario aceptado: cuando el menu se abre, como el header ya
+   no esta en el flujo, el panel desplegado queda flotando SOBRE el hero
+   en vez de empujarlo hacia abajo (antes s'i lo empujaba). Es el patron
+   de menu movil mas comun en el resto de la web — se agrega `.menu-scrim`
+   (un velo oscuro detras del panel) para que se lea como un overlay
+   intencional y no como contenido tapado por accidente. ---- */
+@media (max-width: 860px){
+  header{ position: fixed; top:0; left:0; right:0; width:100%; }
+
+  .header-spacer{
+    display:block;
+    height: 60px;
+    transition: height 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  header.header-hidden + .header-spacer{ height: 0 !important; }
+
+  .menu-scrim{
+    display:block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(10,13,11,0.45);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .menu-scrim.show{ opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 861px){
+  .header-spacer, .menu-scrim{ display:none; }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: reduce){
+  .header-spacer{ transition:none; }
+  .menu-scrim{ transition:none; }
+}
+
 @media (prefers-reduced-motion: reduce){
   header{ transition: border-color 0.3s ease, background 0.3s ease; }
 }
@@ -2192,4 +2249,29 @@ body.cms-editing .cms-editable:focus{ outline: 1.5px solid var(--stake); backgro
 @media (max-width: 860px) and (prefers-reduced-motion: reduce){
   .stat, .proy-card, .cert-card, .serv-tile, .foto-item{ transition: box-shadow 0.3s ease, border-color 0.3s ease; }
   .stat:active, .proy-card:active, .cert-card:active, .serv-tile:active, .foto-item:active{ transform: none; }
+}
+
+/* ---- Gotcha real encontrado al medir el header para .header-spacer:
+   `max-height:0` + `overflow:hidden` no logra una altura colapsada de
+   0 cuando el elemento tiene padding/border propios en border-box — el
+   motor de layout no deja que la caja baje de su propio padding+border,
+   asi que `.navlinks`/`.nav-right` cerrados seguian ocupando ~10px/25px
+   reales (justo su padding), un "piso" invisible que antes no importaba
+   (el header en `sticky` reservaba su espacio solo) pero que ahora si
+   — `common.js` mide la altura real del header para `.header-spacer`,
+   y ese piso la inflaba. Se mueve el padding/borde de "aire" a que solo
+   exista en el estado abierto, para que cerrado sea un 0 real. ---- */
+@media (max-width: 860px){
+  .navlinks, .nav-right{ padding:0; border-top:0; margin-top:0; }
+  header.menu-open .navlinks{ padding-top:10px; }
+  header.menu-open .nav-right{ padding:18px 0 6px; border-top:1px solid var(--line); margin-top:6px; }
+
+  /* Segundo piso invisible, mismo hallazgo: `nav.wrap` hereda
+     `gap:32px` de la regla de escritorio (era grid ahi; `gap` no se
+     resetea solo porque movil lo cambia a flex) — con flex-wrap, ese
+     gap tambien se mete ENTRE lineas envueltas, asi que el header
+     cerrado sumaba 32px antes y 32px despues de .navlinks/.nav-right
+     aunque estas midieran 0. Se anula en movil; el aire visual cuando
+     el menu esta abierto ya lo dan los padding de arriba. */
+  nav.wrap{ gap:0; }
 }

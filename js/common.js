@@ -126,19 +126,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* .header-spacer reserva en el flujo el alto real del header (que en
+     movil ahora es `position:fixed`, fuera del flujo). Se mide con JS
+     en vez de fijar un numero — la altura cerrada depende de padding/
+     tipografia que puede cambiar, y un numero fijo se desincroniza en
+     silencio (paso real en esta sesion: quedo 60px de mas). Solo se
+     actualiza mientras el header esta en su estado cerrado normal — con
+     el menu abierto no hace falta (el panel ya flota sobre el contenido,
+     ver .menu-scrim) y oculto lo fuerza a 0 el propio CSS. */
+  const headerSpacer = document.querySelector('.header-spacer');
+  const syncHeaderSpacer = () => {
+    if(!header || !headerSpacer) return;
+    if(header.classList.contains('menu-open') || header.classList.contains('header-hidden')) return;
+    headerSpacer.style.height = header.offsetHeight + 'px';
+  };
+  if(header && headerSpacer){
+    syncHeaderSpacer();
+    window.addEventListener('resize', syncHeaderSpacer);
+    window.addEventListener('load', syncHeaderSpacer);
+  }
+
   /* Menu movil (hamburguesa): en el breakpoint de 860px .navlinks y
      .nav-right pasan a ocultarse por CSS hasta que header tiene
      .menu-open — este boton es el unico que la agrega/quita. */
   const menuToggle = document.querySelector('.menu-toggle');
+  const menuScrim = document.querySelector('.menu-scrim');
   if(header && menuToggle){
     const closeMenu = () => {
       header.classList.remove('menu-open');
       menuToggle.setAttribute('aria-expanded', 'false');
+      if(menuScrim) menuScrim.classList.remove('show');
     };
     menuToggle.addEventListener('click', () => {
       const open = header.classList.toggle('menu-open');
       menuToggle.setAttribute('aria-expanded', String(open));
+      if(menuScrim) menuScrim.classList.toggle('show', open);
     });
+    if(menuScrim) menuScrim.addEventListener('click', closeMenu);
     header.querySelectorAll('.navlinks a, .nav-right a').forEach(a => {
       a.addEventListener('click', closeMenu);
     });
